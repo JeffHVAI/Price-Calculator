@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Internal HoverVerse tool for converting hardware and service costs into customer-ready monthly pricing and order documents.">
+<title>Monthly Price Calculator | HoverVerse</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Open+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root{
+        --hv-black:#090909;
+        --hv-panel:#141414;
+        --hv-line:rgba(237,242,244,0.12);
+        --hv-off:#EDF2F4;
+        --hv-mint:#69F09B;
+        --hv-green:#3A8656;
+        --hv-blue-a:#020381;
+        --hv-blue-b:#2874FC;
+    }
+    *{box-sizing:border-box;}
+    body{
+        font-family:'Inter', sans-serif;
+        background:#F4F6F7;
+        color:#1A1D1E;
+    }
+    .hv-heading{
+        font-family:'Open Sans', sans-serif;
+        text-transform:uppercase;
+        letter-spacing:0.04em;
+        font-weight:800;
+    }
+    .hv-navbar{
+        background:var(--hv-black);
+        color:var(--hv-off);
+    }
+    .hv-gradient-text{
+        background:linear-gradient(135deg, var(--hv-mint) 0%, var(--hv-green) 100%);
+        -webkit-background-clip:text;
+        background-clip:text;
+        color:transparent;
+    }
+    .hv-pill-btn{
+        border-radius:9999px;
+        font-family:'Open Sans', sans-serif;
+        text-transform:uppercase;
+        letter-spacing:0.03em;
+        font-weight:700;
+        font-size:0.8rem;
+        padding:0.7rem 1.5rem;
+        transition:transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        cursor:pointer;
+        border:none;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:0.5rem;
+    }
+    .hv-pill-btn-light{
+        background:var(--hv-off);
+        color:var(--hv-black);
+    }
+    .hv-pill-btn-light:hover{ transform:translateY(-1px); box-shadow:0 6px 16px rgba(0,0,0,0.25); }
+    .hv-pill-btn-dark{
+        background:var(--hv-black);
+        color:var(--hv-off);
+        border:1px solid rgba(9,9,9,0.15);
+    }
+    .hv-pill-btn-dark:hover{ transform:translateY(-1px); box-shadow:0 6px 16px rgba(9,9,9,0.2); }
+    .hv-pill-btn-outline{
+        background:transparent;
+        color:var(--hv-off);
+        border:1px solid rgba(237,242,244,0.4);
+    }
+    .hv-pill-btn-outline:hover{ background:rgba(237,242,244,0.08); }
+    .hv-pill-btn-green{
+        background:linear-gradient(135deg, var(--hv-mint) 0%, var(--hv-green) 100%);
+        color:var(--hv-black);
+    }
+    .hv-pill-btn-green:hover{ transform:translateY(-1px); box-shadow:0 8px 20px rgba(58,134,86,0.35); }
+    .hv-pill-btn:disabled{ opacity:0.4; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+
+    .hv-card{
+        background:#FFFFFF;
+        border:1px solid #E4E7E9;
+        border-radius:1rem;
+    }
+    .hv-panel-dark{
+        background:var(--hv-black);
+        color:var(--hv-off);
+        border-radius:1rem;
+    }
+    .input-label{
+        display:block;
+        margin-bottom:0.35rem;
+        color:#4A5568;
+        font-weight:600;
+        font-size:0.8rem;
+        text-transform:uppercase;
+        letter-spacing:0.03em;
+    }
+    .input-field{
+        width:100%;
+        padding:0.6rem 0.75rem;
+        border:1px solid #DDE2E5;
+        border-radius:0.5rem;
+        transition:border-color 0.2s, box-shadow 0.2s;
+        font-size:0.95rem;
+        background:#fff;
+    }
+    .input-field:focus{
+        outline:none;
+        border-color:var(--hv-green);
+        box-shadow:0 0 0 3px rgba(58,134,86,0.15);
+    }
+    .currency-symbol{ color:#8A94A0; }
+    .line-item-row{
+        display:grid;
+        grid-template-columns: 1fr 2fr 1fr auto;
+        gap:0.6rem;
+        align-items:end;
+        padding:0.75rem;
+        border-radius:0.6rem;
+        background:#F8FAFA;
+        border:1px solid #EBEEF0;
+        margin-bottom:0.6rem;
+    }
+    @media (max-width:640px){
+        .line-item-row{ grid-template-columns: 1fr 1fr; }
+    }
+    .remove-row-btn{
+        background:#FDECEC;
+        color:#C0392B;
+        border:none;
+        border-radius:0.5rem;
+        width:38px;
+        height:38px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        cursor:pointer;
+        font-weight:700;
+        font-size:1rem;
+        transition:background-color 0.15s;
+    }
+    .remove-row-btn:hover{ background:#F9D6D6; }
+    .hv-add-btn{
+        border:1.5px dashed #B9C2C7;
+        color:#4A5568;
+        border-radius:0.6rem;
+        padding:0.55rem 1rem;
+        font-weight:600;
+        font-size:0.85rem;
+        background:transparent;
+        cursor:pointer;
+        width:100%;
+        transition:border-color 0.15s, color 0.15s, background-color 0.15s;
+    }
+    .hv-add-btn:hover{ border-color:var(--hv-green); color:var(--hv-green); background:#F1FBF4; }
+    .hv-notice{
+        background:#0D1B12;
+        border:1px solid rgba(105,240,155,0.35);
+        color:var(--hv-off);
+        border-radius:0.75rem;
+        padding:1rem 1.25rem;
+    }
+    .hv-tab-btn{
+        font-family:'Open Sans', sans-serif;
+        text-transform:uppercase;
+        font-weight:700;
+        letter-spacing:0.03em;
+        font-size:0.85rem;
+        padding:0.6rem 1.1rem;
+        border-radius:9999px;
+        border:1px solid var(--hv-line);
+        color:var(--hv-off);
+        background:transparent;
+        cursor:pointer;
+    }
+    .hv-tab-btn.active{
+        background:var(--hv-off);
+        color:var(--hv-black);
+    }
+    #orderScreen{ display:none; }
+    .hidden{ display:none !important; }
+    .screen{ animation:fadeIn 0.25s ease; }
+    @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+    .plan-card{
+        border-radius:0.75rem;
+        padding:1rem 1.1rem;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        border:2px solid transparent;
+        cursor:pointer;
+        background:#0D0D0D;
+        transition:border-color 0.15s, background-color 0.15s;
+    }
+    .plan-card.selected{
+        border-color:var(--hv-mint);
+        background:#0F1B14;
+    }
+    .plan-radio{ accent-color:#69F09B; width:18px; height:18px; }
+
+    /* Order document */
+    .doc-page{
+        background:#fff;
+        max-width:850px;
+        margin:0 auto;
+        box-shadow:0 4px 24px rgba(0,0,0,0.08);
+        border-radius:0.5rem;
+        overflow:hidden;
+    }
+    .doc-header{
+        background:#000000 !important;
+        padding:2rem 2.5rem;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:1rem;
+        border-bottom: 4px solid var(--hv-green);
+    }
+    .doc-body{ padding:2.5rem; }
+    table.doc-table{ width:100%; border-collapse:collapse; }
+    table.doc-table th{
+        text-align:left;
+        font-size:0.72rem;
+        text-transform:uppercase;
+        letter-spacing:0.04em;
+        color:#6B7680;
+        border-bottom:2px solid #E4E7E9;
+        padding:0.5rem 0.4rem;
+    }
+    table.doc-table td{
+        padding:0.65rem 0.4rem;
+        border-bottom:1px solid #EEF1F2;
+        font-size:0.92rem;
+    }
+    table.doc-table tfoot td{ border-bottom:none; }
+    .doc-badge{
+        display:inline-block;
+        background:linear-gradient(135deg, var(--hv-mint) 0%, var(--hv-green) 100%);
+        color:#08130D;
+        font-weight:700;
+        font-size:0.7rem;
+        text-transform:uppercase;
+        letter-spacing:0.04em;
+        padding:0.25rem 0.6rem;
+        border-radius:9999px;
+    }
+    .sig-line{
+        border-bottom:1px solid #B9C2C7;
+        height:2.5rem;
+    }
+    
+    /* Inline inputs for document placeholders */
+    .doc-inline-input {
+        border-bottom: 1.5px dashed #A0AEC0;
+        color: #1A202C;
+        background: transparent;
+        padding: 0 4px;
+        font-weight: 600;
+        transition: border-color 0.15s, background-color 0.15s;
+        cursor: text;
+        display: inline-block;
+        min-width: 20px;
+    }
+    .doc-inline-input:focus {
+        outline: none;
+        border-bottom-color: var(--hv-green);
+        background-color: rgba(105, 240, 155, 0.1);
+    }
+    .agreement-content {
+        font-family: 'Inter', sans-serif;
+        color: #26292B;
+        line-height: 1.6;
+        font-size: 0.95rem;
+    }
+    .agreement-content h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        color: #111;
+    }
+    .agreement-content strong {
+        color: #111;
+    }
+    .agreement-content blockquote {
+        border-left: 3px solid #E4E7E9;
+        margin: 0.75rem 0;
+        padding: 0.25rem 1rem;
+        color: #4A5568;
+    }
+    .agreement-content p, .agreement-content li {
+        font-size: 0.95rem;
+        margin-bottom: 0.75rem;
+    }
+    .agreement-content hr {
+        border: none;
+        border-top: 1px solid #E4E7E9;
+        margin: 2rem 0;
+    }
+    .agreement-content .doc-label {
+        display: inline-block;
+        background: linear-gradient(135deg, var(--hv-mint) 0%, var(--hv-green) 100%);
+        color: #08130D;
+        font-weight: 700;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.3rem 0.7rem;
+        border-radius: 9999px;
+        margin-bottom: 1rem;
+    }
+
+    @media print{
+        body, html {
+            background: #fff !important;
+            color: #000 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            height: auto !important;
+            overflow: visible !important;
+        }
+        .no-print { display: none !important; }
+        #orderScreen {
+            display: block !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
+        }
+        .doc-page {
+            box-shadow: none !important;
+            border: none !important;
+            max-width: 100% !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #fff !important;
+            overflow: visible !important;
+        }
+        /* Reset wrappers */
+        .max-w-6xl {
+            max-width: 100% !important;
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        #calculatorScreen { display: none !important; }
+        .print-page-break {
+            page-break-before: always;
+            break-before: page;
+        }
+        .doc-inline-input {
+            border-bottom: none !important;
+            padding: 0 !important;
+            background: transparent !important;
+            color: #000 !important;
+        }
+    }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="hv-navbar no-print">
+    <div class="max-w-6xl mx-auto px-4 md:px-8 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <img src="assets/hoververse-logo-light.svg" alt="HoverVerse" class="h-6 md:h-7 w-auto">
+        </div>
+        <div class="flex items-center gap-2" id="tabSwitcher">
+            <button type="button" class="hv-tab-btn active" data-screen="calculator" onclick="showScreen('calculator')">Calculator</button>
+            <button type="button" class="hv-tab-btn" data-screen="order" onclick="showScreen('order')">Order Document</button>
+            <button type="button" class="hv-tab-btn" data-screen="archive" onclick="showScreen('archive')">Quote Archive</button>
+        </div>
+    </div>
+</nav>
+
+<div class="max-w-6xl mx-auto px-4 md:px-8 py-8">
+
+    <!-- ========================= CALCULATOR SCREEN ========================= -->
+    <div id="calculatorScreen" class="screen">
+        <div class="mb-8 text-center">
+            <p class="hv-heading text-xs text-[var(--hv-green)] mb-2 tracking-widest">Internal Pricing Tool</p>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 mb-2">Monthly Price Quote Calculator</h1>
+            <p class="text-gray-500 max-w-2xl mx-auto">Build a customer-ready quote from HoverVerse&rsquo;s internal costs.</p>
+        </div>
+
+        <div class="hv-notice mb-8 flex gap-3 items-start">
+            <span class="hv-gradient-text text-xl leading-none mt-0.5">&#9679;</span>
+            <div class="text-sm leading-relaxed">
+                <p class="font-semibold mb-1">Enter HoverVerse&rsquo;s cost, not the customer&rsquo;s price.</p>
+                <p class="text-[var(--hv-off)]/80">Every field below is what HoverVerse pays &mdash; for hardware and for monthly services. The calculator automatically applies your margin to work out what the customer is charged. Margin is always applied to hardware; use the toggle in the Monthly Services section if you also want margin applied to recurring monthly fees.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+            <!-- LEFT: INPUTS -->
+            <div class="lg:col-span-3 space-y-6">
+
+                <!-- Hardware Costs -->
+                <div class="hv-card p-5 md:p-6">
+                    <div class="flex items-center justify-between mb-1 border-b pb-3">
+                        <h2 class="text-lg font-bold text-gray-800">Hardware Costs <span class="text-xs font-normal text-gray-400">(HoverVerse cost, one-time)</span></h2>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2 mb-3">Add every hardware component with its vendor SKU, description, and what HoverVerse pays for it.</p>
+
+                    <div id="hardwareRows"></div>
+                    <button type="button" class="hv-add-btn" onclick="addRow('hardware')">+ Add Hardware Item</button>
+
+                    <div class="input-group mt-5 pt-4 border-t">
+                        <label for="margin" class="input-label">Margin applied to hardware</label>
+                        <div class="relative max-w-[200px]">
+                            <input type="number" id="margin" class="input-field pr-8" placeholder="e.g., 30" value="30" min="0">
+                            <span class="percent-symbol absolute right-3 top-1/2 -translate-y-1/2 currency-symbol">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Services & Recurring Costs -->
+                <div class="hv-card p-5 md:p-6">
+                    <div class="flex items-center justify-between mb-1 border-b pb-3">
+                        <h2 class="text-lg font-bold text-gray-800">Services &amp; Recurring Costs <span class="text-xs font-normal text-gray-400">(HoverVerse cost)</span></h2>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2 mb-3">Add service and recurring items, selecting whether each is One-time Fixed, Hourly + Hours, or Monthly.</p>
+
+                    <div id="monthlyRows"></div>
+                    <button type="button" class="hv-add-btn" onclick="addRow('monthly')">+ Add Service Item</button>
+
+                    <label class="flex items-start gap-2 mt-5 pt-4 border-t cursor-pointer select-none">
+                        <input type="checkbox" id="applyMarginMonthly" class="mt-1 h-4 w-4 rounded" onchange="calculateQuote()">
+                        <span class="text-sm text-gray-600">Also apply the margin above to monthly fees when calculating the customer price <span class="text-gray-400">(off = monthly fees are passed through at HoverVerse cost)</span></span>
+                    </label>
+                </div>
+
+                <!-- Quote / Customer Info -->
+                <div class="hv-card p-5 md:p-6">
+                    <h2 class="text-lg font-bold text-gray-800 border-b pb-3 mb-4">Quote &amp; Customer Details</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="input-group">
+                            <label class="input-label" for="custName">Customer / Company</label>
+                            <input type="text" id="custName" class="input-field" placeholder="Acme Museum Group">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="custContact">Contact Name</label>
+                            <input type="text" id="custContact" class="input-field" placeholder="Jordan Smith">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="custEmail">Contact Email</label>
+                            <input type="email" id="custEmail" class="input-field" placeholder="jordan@acme.com">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="quoteNumber">Quote #</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="quoteNumber" class="input-field" placeholder="HV-1001">
+                                <button type="button" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-lg text-xs font-semibold text-gray-600 transition-colors flex items-center justify-center" onclick="regenerateQuoteNum()" title="Generate new quote number">
+                                    &#8635;
+                                </button>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="quoteDate">Quote Date</label>
+                            <input type="date" id="quoteDate" class="input-field">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="validUntil">Valid Until</label>
+                            <input type="date" id="validUntil" class="input-field">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="preparedBy">Prepared By</label>
+                            <input type="text" id="preparedBy" class="input-field" placeholder="Your name">
+                        </div>
+                    </div>
+                    <div class="input-group mt-4">
+                        <label class="input-label" for="quoteNotes">Notes / Terms (shown on order document)</label>
+                        <textarea id="quoteNotes" rows="2" class="input-field" placeholder="e.g., Installation included. Contract may be cancelled with 30 days notice.">This is an estimate and is subject to change.</textarea>
+                    </div>
+                </div>
+
+                <!-- Agreement Document Settings Card -->
+                <div class="hv-card p-5 md:p-6">
+                    <h2 class="text-lg font-bold text-gray-800 border-b pb-3 mb-4">Agreement Document Settings</h2>
+                    <p class="text-xs text-gray-400 -mt-2 mb-4">Customize the placeholders within the HoverVerse agreements and order form.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="input-group">
+                            <label class="input-label" for="param_phone">HoverVerse Phone Number</label>
+                            <input type="text" id="param_phone" class="input-field agreement-setting-input" placeholder="e.g., +1 (555) 019-2834" value="[Add phone number]">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="param_email">HoverVerse Info Email</label>
+                            <input type="email" id="param_email" class="input-field agreement-setting-input" placeholder="e.g., info@hoververse.ai" value="[info@hoververse.ai]">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="param_centralUrl">SurfaceWare Central URL</label>
+                            <input type="text" id="param_centralUrl" class="input-field agreement-setting-input" placeholder="e.g., https://central.hoververse.ai" value="[URL]">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="param_privacyUrl">Privacy Policy URL</label>
+                            <input type="text" id="param_privacyUrl" class="input-field agreement-setting-input" placeholder="e.g., https://hoververse.ai/privacy" value="[URL]">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="param_purchaseUpdatesUrl">Purchase Agreement Updates</label>
+                            <input type="text" id="param_purchaseUpdatesUrl" class="input-field agreement-setting-input" placeholder="e.g., purchase-agreement.html" value="purchase-agreement.html">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="param_licenseUpdatesUrl">Hover OS License Updates</label>
+                            <input type="text" id="param_licenseUpdatesUrl" class="input-field agreement-setting-input" placeholder="e.g., license-agreement.html" value="license-agreement.html">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: RESULTS -->
+            <div class="lg:col-span-2">
+                <div class="hv-panel-dark p-6 sticky top-6">
+                    <h2 class="text-lg font-bold border-b border-[var(--hv-line)] pb-3 mb-5">Generated Quote</h2>
+
+                    <div class="space-y-3 mb-6 text-sm">
+                        <div class="flex justify-between"><span class="text-[var(--hv-off)]/70">Total Hardware Cost</span><span id="totalHardwareCost" class="font-semibold">$0.00</span></div>
+                        <div class="flex justify-between"><span class="text-[var(--hv-off)]/70">Margin Amount (hardware)</span><span id="marginAmount" class="font-semibold">$0.00</span></div>
+                        <div class="flex justify-between border-t border-[var(--hv-line)] pt-3 pb-1"><span class="font-semibold">Hardware Price to Customer</span><span id="totalHardwareWithMargin" class="font-extrabold hv-gradient-text">$0.00</span></div>
+                        
+                        <div class="flex justify-between pt-2 border-t border-[var(--hv-line)]"><span class="text-[var(--hv-off)]/70">One-Time Services Cost</span><span id="totalServicesCost" class="font-semibold">$0.00</span></div>
+                        <div class="flex justify-between pb-1"><span class="font-semibold">Services Price to Customer</span><span id="totalServicesWithMargin" class="font-extrabold hv-gradient-text">$0.00</span></div>
+                        
+                        <div class="flex justify-between pt-2 border-t border-[var(--hv-line)]"><span class="text-[var(--hv-off)]/70">Total Monthly Fees (cost)</span><span id="totalMonthlyCost" class="font-semibold">$0.00</span></div>
+                        <div class="flex justify-between"><span class="text-[var(--hv-off)]/70">Monthly Fees to Customer <span id="monthlyMarginTag" class="text-[10px] uppercase tracking-wide text-[var(--hv-mint)]"></span></span><span id="totalMonthlyFees" class="font-semibold">$0.00</span></div>
+                    </div>
+
+                    <div class="bg-[#141414] p-4 rounded-lg border border-[var(--hv-line)]">
+                        <h3 class="text-sm font-bold text-center mb-4 hv-heading tracking-wide">Choose a Term</h3>
+                        <div class="space-y-3">
+                            <label class="plan-card selected" data-term="12">
+                                <span class="flex items-center gap-3"><input type="radio" name="term" value="12" class="plan-radio" checked onchange="selectTerm(12)"><span class="font-semibold">12 Months</span></span>
+                                <span id="price12" class="text-lg font-bold hv-gradient-text">$0.00/mo</span>
+                            </label>
+                            <label class="plan-card" data-term="24">
+                                <span class="flex items-center gap-3"><input type="radio" name="term" value="24" class="plan-radio" onchange="selectTerm(24)"><span class="font-semibold">24 Months</span></span>
+                                <span id="price24" class="text-lg font-bold hv-gradient-text">$0.00/mo</span>
+                            </label>
+                            <label class="plan-card" data-term="36">
+                                <span class="flex items-center gap-3"><input type="radio" name="term" value="36" class="plan-radio" onchange="selectTerm(36)"><span class="font-semibold">36 Months</span></span>
+                                <span id="price36" class="text-lg font-bold hv-gradient-text">$0.00/mo</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <p class="text-[11px] text-[var(--hv-off)]/50 mt-4 text-center">Estimate only, subject to change. Prices in CAD.</p>
+                    
+                    <div class="flex flex-col gap-2 mt-4">
+                        <button type="button" class="hv-pill-btn hv-pill-btn-green w-full" onclick="generateOrderDocument()">Generate Order Document &rarr;</button>
+                        <button type="button" class="hv-pill-btn hv-pill-btn-outline w-full" onclick="saveCurrentQuote()">Save Quote to Archive</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================= ORDER DOCUMENT SCREEN ========================= -->
+    <div id="orderScreen" class="screen">
+        <!-- Warn if file:// protocol is used, which blocks dynamic fetch -->
+        <div id="agreementLoadWarning" class="hidden bg-amber-50 border border-amber-200 text-amber-850 rounded-lg p-4 text-xs mb-4 no-print flex gap-2 items-start">
+            <span class="text-amber-600 font-bold text-base leading-none">&#9888;</span>
+            <div>
+                <strong>Local Browser Security Constraint:</strong> The purchase and software license agreements cannot be loaded dynamically because the page is opened directly via the <code>file://</code> protocol. To print or preview these agreements, serve this folder from a web server (e.g. using VS Code's "Live Server" extension, <code>npx serve</code>, or upload to hosting).
+            </div>
+        </div>
+
+        <div class="flex flex-wrap gap-4 items-center justify-between mb-6 p-4 bg-white border border-gray-200 rounded-xl no-print">
+            <div class="flex items-center gap-3">
+                <button type="button" class="hv-pill-btn hv-pill-btn-dark" onclick="showScreen('calculator')">&larr; Back to Calculator</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <label for="printOptionSelect" class="input-label mb-0 text-gray-500 font-semibold text-xs tracking-wider">Document Package:</label>
+                    <select id="printOptionSelect" class="input-field py-1.5 px-3 text-sm rounded-lg border border-gray-300 max-w-[320px] focus:outline-none focus:border-[var(--hv-green)]" onchange="updatePrintConfig()">
+                        <option value="order-only">Order Form Only</option>
+                        <option value="order-purchase">Order Form + Purchase Agreement</option>
+                        <option value="order-all">Order Form + Purchase &amp; License Agreements</option>
+                    </select>
+                </div>
+                <button type="button" id="printBtn" class="hv-pill-btn hv-pill-btn-green" onclick="window.print()" disabled title="Check the acceptance box below before printing">Print / Save as PDF</button>
+            </div>
+        </div>
+
+        <div class="doc-page" id="printArea">
+            <div class="doc-header">
+                <img src="assets/hoververse-logo-white-banner.png" alt="HoverVerse" class="h-16 w-auto">
+                <div class="text-right text-white">
+                    <h2 class="text-xl font-extrabold uppercase tracking-widest text-white mb-0.5">Order Form</h2>
+                    <p class="text-xs text-gray-400 font-bold" id="docQuoteMeta">&nbsp;</p>
+                </div>
+            </div>
+
+            <div class="doc-body">
+                <div class="flex flex-wrap justify-between gap-6 mb-8">
+                    <div>
+                        <p class="text-xs uppercase tracking-wide text-gray-400 mb-1">From</p>
+                        <p class="font-bold text-gray-800">Hover Touch Technologies Inc.</p>
+                        <p class="text-xs text-gray-400 -mt-0.5 mb-0.5">d/b/a Hoververse AI</p>
+                        <p class="text-sm text-gray-500" id="docFromAddress">4516 N Bentwood Dr, San Angelo, TX 76904-8206, USA</p>
+                        <p class="text-sm text-gray-500">Phone: <span contenteditable="true" data-param="phone" id="docFromPhone" class="doc-inline-input" oninput="syncParam('phone', this.innerText)">[Add phone number]</span></p>
+                        <p class="text-sm text-gray-500" id="docFromEmail">info@hoververse.ai</p>
+                        <p class="text-sm text-gray-500">hoververse.ai</p>
+                    </div>
+                    <div>
+                        <p class="text-xs uppercase tracking-wide text-gray-400 mb-1">Bill To</p>
+                        <p class="font-bold text-gray-800" id="docCustName">&mdash;</p>
+                        <p class="text-sm text-gray-500" id="docCustContact"></p>
+                        <p class="text-sm text-gray-500" id="docCustEmail"></p>
+                    </div>
+                    <div class="text-sm text-gray-500 space-y-1">
+                        <p><span class="text-gray-400">Quote #:</span> <span id="docQuoteNumber" class="font-semibold text-gray-700">&mdash;</span></p>
+                        <p><span class="text-gray-400">Date:</span> <span id="docDate" class="font-semibold text-gray-700">&mdash;</span></p>
+                        <p><span class="text-gray-400">Valid Until:</span> <span id="docValidUntil" class="font-semibold text-gray-700">&mdash;</span></p>
+                        <p><span class="text-gray-400">Prepared By:</span> <span id="docPreparedBy" class="font-semibold text-gray-700">&mdash;</span></p>
+                    </div>
+                </div>
+
+                <h3 class="text-sm font-bold uppercase tracking-wide text-gray-700 mb-2">Hardware (One-Time)</h3>
+                <table class="doc-table mb-6">
+                    <thead>
+                        <tr><th>SKU</th><th>Description</th><th class="text-right">Price</th></tr>
+                    </thead>
+                    <tbody id="docHardwareBody"></tbody>
+                    <tfoot>
+                        <tr><td colspan="2" class="text-right font-semibold text-gray-600">Hardware Subtotal</td><td class="text-right font-bold" id="docHardwareSubtotal">$0.00</td></tr>
+                    </tfoot>
+                </table>
+
+                <!-- Professional Services (One-Time) -->
+                <div id="docServicesSection" class="hidden">
+                    <h3 class="text-sm font-bold uppercase tracking-wide text-gray-700 mb-2 mt-4">Professional Services (One-Time)</h3>
+                    <table class="doc-table mb-6">
+                        <thead>
+                            <tr><th>SKU</th><th>Description</th><th class="text-right">Price</th></tr>
+                        </thead>
+                        <tbody id="docServicesBody"></tbody>
+                        <tfoot>
+                            <tr><td colspan="2" class="text-right font-semibold text-gray-600">Services Subtotal</td><td class="text-right font-bold" id="docServicesSubtotal">$0.00</td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <h3 class="text-sm font-bold uppercase tracking-wide text-gray-700 mb-2">Monthly Services</h3>
+                <table class="doc-table mb-6">
+                    <thead>
+                        <tr><th>SKU</th><th>Description</th><th class="text-right">Price / mo</th></tr>
+                    </thead>
+                    <tbody id="docMonthlyBody"></tbody>
+                    <tfoot>
+                        <tr><td colspan="2" class="text-right font-semibold text-gray-600">Monthly Services Subtotal</td><td class="text-right font-bold" id="docMonthlySubtotal">$0.00</td></tr>
+                    </tfoot>
+                </table>
+
+                <div class="flex justify-end mb-8">
+                    <div class="w-full sm:w-80">
+                        <div class="flex justify-between py-2 border-b border-gray-100 text-sm">
+                            <span class="text-gray-500">Selected Term</span>
+                            <span id="docTerm" class="font-semibold text-gray-800">12 months</span>
+                        </div>
+                        <div class="flex justify-between py-2 border-b border-gray-100 text-sm">
+                            <span class="text-gray-500">Hardware amortized / mo</span>
+                            <span id="docHardwarePerMonth" class="font-semibold text-gray-800">$0.00</span>
+                        </div>
+                        <div id="docServicesSummaryRow" class="flex justify-between py-2 border-b border-gray-100 text-sm hidden">
+                            <span class="text-gray-500">One-time Services amortized / mo</span>
+                            <span id="docServicesPerMonth" class="font-semibold text-gray-800">$0.00</span>
+                        </div>
+                        <div class="flex justify-between py-2 border-b border-gray-100 text-sm">
+                            <span class="text-gray-500">Monthly Services</span>
+                            <span id="docMonthlyPerMonth" class="font-semibold text-gray-800">$0.00</span>
+                        </div>
+                        <div class="flex justify-between py-3 mt-1 items-center">
+                            <span class="font-bold text-gray-800">Total Monthly Payment</span>
+                            <span id="docTotalMonthly" class="text-xl font-extrabold hv-gradient-text">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <p class="text-xs uppercase tracking-wide text-gray-400 mb-1">Notes &amp; Terms</p>
+                    <p class="text-sm text-gray-600" id="docNotes">&mdash;</p>
+                </div>
+
+                <div class="mb-8 pt-6 border-t">
+                    <p class="text-xs uppercase tracking-wide text-gray-400 mb-2">Governing Agreements</p>
+                    <p class="text-sm text-gray-600 mb-3">This Order is issued under, and incorporates by reference, the following agreements between Hover Touch Technologies Inc. (d/b/a Hoververse AI) and the customer named above:</p>
+                    <ul class="text-sm text-gray-700 list-disc pl-5 space-y-2 mb-3">
+                        <li>
+                            <a id="docPurchaseLink" href="purchase-agreement.html" target="_blank" class="text-[var(--hv-green)] font-semibold underline inline-flex items-center gap-1.5 hover:text-green-700">
+                                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                <span>HoverVerse Purchase Agreement</span>
+                            </a> &mdash; governs pricing, invoicing, delivery, and this Order.
+                        </li>
+                        <li>
+                            <a id="docLicenseLink" href="license-agreement.html" target="_blank" class="text-[var(--hv-green)] font-semibold underline inline-flex items-center gap-1.5 hover:text-green-700">
+                                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                <span>Hover OS&trade; Software License Agreement</span>
+                            </a> &mdash; governs use of Hover OS&trade; and SurfaceWare&trade; software included in this Order.
+                        </li>
+                    </ul>
+
+                    <label class="no-print flex items-start gap-2 bg-gray-50 border border-gray-200 rounded-lg p-3 cursor-pointer select-none">
+                        <input type="checkbox" id="acceptTerms" class="mt-1 h-4 w-4 rounded" onchange="onAcceptToggle()">
+                        <span class="text-sm text-gray-700">I have read and accept the terms of the <strong>HoverVerse Purchase Agreement</strong> and the <strong>Hover OS&trade; Software License Agreement</strong> linked above on behalf of the customer named on this Order.</span>
+                    </label>
+                    <p id="acceptanceRecord" class="hidden text-sm text-gray-700 bg-[#F1FBF4] border border-[rgba(58,134,86,0.3)] rounded-lg p-3">
+                        <span class="doc-badge mr-2">Accepted</span>
+                        By generating this Order, the customer confirms electronic acceptance of the Purchase Agreement and the Hover OS&trade; Software License Agreement referenced above on <span id="acceptanceTimestamp" class="font-semibold"></span>.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-6 border-t text-sm">
+                    <div>
+                        <p class="font-semibold text-gray-700 mb-3">Customer</p>
+                        <div class="sig-line mb-1"></div><p class="text-xs text-gray-400 mb-3">By (Signature)</p>
+                        <div class="sig-line mb-1"></div><p class="text-xs text-gray-400 mb-3">Name &amp; Title</p>
+                        <div class="sig-line mb-1"></div><p class="text-xs text-gray-400">Date</p>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-gray-700 mb-3">Hover Touch Technologies Inc. (d/b/a Hoververse AI)</p>
+                        <div class="sig-line mb-1"></div><p class="text-xs text-gray-400 mb-3">By (Signature)</p>
+                        <div class="sig-line mb-1"></div><p class="text-xs text-gray-400 mb-3">Name &amp; Title</p>
+                        <div class="sig-line mb-1"></div><p class="text-xs text-gray-400">Date</p>
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-gray-400 mt-8 text-center">This document is an estimate generated by HoverVerse&rsquo;s internal pricing tool and is subject to change until signed. Prices in CAD.</p>
+            </div>
+
+            <!-- Purchase Agreement Section (Print Only or Toggleable Preview) -->
+            <div id="printPurchaseAgreement" class="agreement-content doc-body print-page-break hidden border-t border-gray-200">
+                <!-- Dynamically loaded -->
+            </div>
+
+            <!-- License Agreement Section (Print Only or Toggleable Preview) -->
+            <div id="printLicenseAgreement" class="agreement-content doc-body print-page-break hidden border-t border-gray-200">
+                <!-- Dynamically loaded -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================= ARCHIVE SCREEN ========================= -->
+    <div id="archiveScreen" class="screen hidden">
+        <div class="mb-8 text-center">
+            <p class="hv-heading text-xs text-[var(--hv-green)] mb-2 tracking-widest">Internal Archive</p>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 mb-2">Quote Archive Database</h1>
+            <p class="text-gray-500 max-w-2xl mx-auto">Access, manage, restore, or export previously generated price quotes.</p>
+        </div>
+
+        <div class="hv-card p-5 md:p-6 mb-6">
+            <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 mb-6">
+                <!-- Search bar -->
+                <div class="relative flex-1 max-w-md">
+                    <input type="text" id="archiveSearch" class="input-field pl-9" placeholder="Search by customer name or quote number..." oninput="renderArchiveTable()">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </span>
+                </div>
+                
+                <!-- Database options -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" class="hv-pill-btn hv-pill-btn-green text-xs" onclick="exportArchiveToCSV()">
+                        <span>Export Database to CSV</span>
+                    </button>
+                    <button type="button" class="hv-pill-btn hv-pill-btn-dark text-xs" onclick="triggerBackupExport()">
+                        <span>Backup DB</span>
+                    </button>
+                    <label class="hv-pill-btn hv-pill-btn-outline text-xs cursor-pointer inline-flex items-center">
+                        <span>Import Backup</span>
+                        <input type="file" id="backupImportFile" class="hidden" accept=".json" onchange="importBackupDatabase(event)">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Quotes table -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-200 text-gray-500 font-bold uppercase tracking-wider text-[11px] whitespace-nowrap">
+                            <th class="pb-3 px-3">Quote #</th>
+                            <th class="pb-3 px-3">Date</th>
+                            <th class="pb-3 px-3">Customer / Company</th>
+                            <th class="pb-3 px-3">Prepared By</th>
+                            <th class="pb-3 px-3 text-center">Term</th>
+                            <th class="pb-3 px-3 text-right">One-Time Total</th>
+                            <th class="pb-3 px-3 text-right">Monthly Total</th>
+                            <th class="pb-3 px-3 text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="archiveTableBody" class="divide-y divide-gray-100">
+                        <!-- Populated dynamically via JS -->
+                    </tbody>
+                </table>
+                <div id="archiveEmptyState" class="hidden py-12 text-center text-gray-400">
+                    <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"></path></svg>
+                    <p class="font-medium text-gray-500">No archived quotes found</p>
+                    <p class="text-xs text-gray-400 mt-1">Generate and save a quote from the calculator to start archiving.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- Data model ---
+    let hardwareItems = [
+        { sku: '', desc: 'CPU', cost: 800 },
+        { sku: '', desc: 'Projector', cost: 2000 },
+        { sku: '', desc: 'Camera', cost: 150 },
+        { sku: '', desc: 'HDMI Cable', cost: 70 },
+        { sku: '', desc: 'Long USB Cable', cost: 20 }
+    ];
+    let serviceItems = [
+        { type: 'monthly', sku: '', desc: 'Service Fee', cost: 50, hours: 0 },
+        { type: 'monthly', sku: '', desc: 'Hover OS License', cost: 250, hours: 0 },
+        { type: 'monthly', sku: '', desc: 'Voice Input Add-on', cost: 69, hours: 0 }
+    ];
+    let selectedTerm = 12;
+    let lastQuote = null;
+
+    let agreementParams = {
+        phone: '[Add phone number]',
+        email: '[info@hoververse.ai]',
+        centralUrl: '[URL]',
+        privacyUrl: '[URL]',
+        purchaseUpdatesUrl: 'purchase-agreement.html',
+        licenseUpdatesUrl: 'license-agreement.html'
+    };
+
+    let rawPurchaseAgreementHTML = '';
+    let rawLicenseAgreementHTML = '';
+    let agreementsLoaded = false;
+
+    const formatCurrency = (value) => `$${(isFinite(value) ? value : 0).toFixed(2)}`;
+
+    // --- Quote Number Generator ---
+    function generateQuoteNumber() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const dateStr = `${year}${month}${day}`;
+        
+        let seq = parseInt(localStorage.getItem('hv_quote_seq') || '1000', 10);
+        const lastDate = localStorage.getItem('hv_quote_date') || '';
+        
+        if (lastDate === dateStr) {
+            seq += 1;
+        } else {
+            seq = 1001; // reset sequence on a new day
+        }
+        
+        localStorage.setItem('hv_quote_date', dateStr);
+        localStorage.setItem('hv_quote_seq', seq.toString());
+        
+        // Add random uppercase alphanumeric suffix to guarantee global uniqueness
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let randSuffix = '';
+        for(let i=0; i<2; i++) {
+            randSuffix += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        
+        return `HV-${dateStr}-${seq}-${randSuffix}`;
+    }
+
+    function regenerateQuoteNum() {
+        document.getElementById('quoteNumber').value = generateQuoteNumber();
+        calculateQuote();
+    }
+
+    // --- Dynamic Agreement Loading & Placeholder Syncing ---
+    async function loadAgreements() {
+        if (agreementsLoaded) return;
+        
+        let paFailed = false;
+        let laFailed = false;
+        
+        try {
+            const responsePA = await fetch('purchase-agreement.html');
+            if (responsePA.ok) {
+                rawPurchaseAgreementHTML = await responsePA.text();
+            } else {
+                paFailed = true;
+            }
+        } catch(e) {
+            console.warn("Could not fetch purchase agreement directly:", e);
+            paFailed = true;
+        }
+        
+        try {
+            const responseLA = await fetch('license-agreement.html');
+            if (responseLA.ok) {
+                rawLicenseAgreementHTML = await responseLA.text();
+            } else {
+                laFailed = true;
+            }
+        } catch(e) {
+            console.warn("Could not fetch license agreement directly:", e);
+            laFailed = true;
+        }
+        
+        if (paFailed || laFailed) {
+            document.getElementById('agreementLoadWarning').classList.remove('hidden');
+        } else {
+            document.getElementById('agreementLoadWarning').classList.add('hidden');
+            agreementsLoaded = true;
+        }
+    }
+
+    function prepareAgreementText(html, agreementType) {
+        if (!html) return '';
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const wrap = doc.querySelector('.doc-wrap');
+        if (!wrap) return '';
+        
+        let text = wrap.innerHTML;
+        
+        if (agreementType === 'purchase') {
+            // Purchase agreement contains no dynamic placeholders.
+        } else if (agreementType === 'license') {
+            // Replace [info@hoververse.ai]
+            text = text.replace(/\[info@hoververse\.ai\]/g, 
+                `<span contenteditable="true" data-param="email" class="doc-inline-input" oninput="syncParam('email', this.innerText)">${agreementParams.email}</span>`);
+            
+            // Replace [URL] in order of their occurrences in the text
+            let urlCount = 0;
+            text = text.replace(/\[URL\]/g, () => {
+                urlCount++;
+                if (urlCount === 1 || urlCount === 2) {
+                    return `<span contenteditable="true" data-param="centralUrl" class="doc-inline-input" oninput="syncParam('centralUrl', this.innerText)">${agreementParams.centralUrl}</span>`;
+                } else if (urlCount === 3) {
+                    // GPL URL (deleted input, replace with static link)
+                    return `<a href="https://hoververse.ai/gpl" target="_blank" class="underline text-[var(--hv-green)] font-semibold">https://hoververse.ai/gpl</a>`;
+                } else if (urlCount === 4) {
+                    return `<span contenteditable="true" data-param="privacyUrl" class="doc-inline-input" oninput="syncParam('privacyUrl', this.innerText)">${agreementParams.privacyUrl}</span>`;
+                } else {
+                    // DPA URL (deleted input, replace with static link)
+                    return `<a href="https://hoververse.ai/dpa" target="_blank" class="underline text-[var(--hv-green)] font-semibold">https://hoververse.ai/dpa</a>`;
+                }
+            });
+            
+            // Replace [INSERT LINK]s with licenseUpdatesUrl
+            text = text.replace(/\[INSERT LINK\]/g, () => {
+                return `<span contenteditable="true" data-param="licenseUpdatesUrl" class="doc-inline-input" oninput="syncParam('licenseUpdatesUrl', this.innerText)">${agreementParams.licenseUpdatesUrl}</span>`;
+            });
+        }
+        
+        return text;
+    }
+
+    function syncParam(paramName, value) {
+        agreementParams[paramName] = value;
+        
+        // Sync all other contenteditable elements on the page with this param
+        document.querySelectorAll(`span[data-param="${paramName}"]`).forEach(el => {
+            if (el.innerText !== value) {
+                el.innerText = value;
+            }
+        });
+        
+        // Sync inputs in details card
+        const input = document.getElementById(`param_${paramName}`);
+        if (input && input.value !== value) {
+            input.value = value;
+        }
+
+        // Dynamically update link hrefs on the Order Document screen
+        if (paramName === 'purchaseUpdatesUrl') {
+            const purchaseLink = document.getElementById('docPurchaseLink');
+            if (purchaseLink) purchaseLink.href = value;
+        } else if (paramName === 'licenseUpdatesUrl') {
+            const licenseLink = document.getElementById('docLicenseLink');
+            if (licenseLink) licenseLink.href = value;
+        }
+    }
+
+    function setupSettingsListeners() {
+        document.querySelectorAll('.agreement-setting-input').forEach(input => {
+            input.addEventListener('input', (e) => {
+                const paramName = e.target.id.replace('param_', '');
+                syncParam(paramName, e.target.value);
+            });
+        });
+    }
+
+    function updatePrintConfig() {
+        const opt = document.getElementById('printOptionSelect').value;
+        const paDiv = document.getElementById('printPurchaseAgreement');
+        const laDiv = document.getElementById('printLicenseAgreement');
+        
+        paDiv.classList.add('hidden');
+        laDiv.classList.add('hidden');
+        
+        if (opt === 'order-purchase') {
+            paDiv.classList.remove('hidden');
+        } else if (opt === 'order-all') {
+            paDiv.classList.remove('hidden');
+            laDiv.classList.remove('hidden');
+        }
+    }
+
+    // --- Row rendering ---
+    function renderRows(type){
+        const container = document.getElementById(type === 'hardware' ? 'hardwareRows' : 'monthlyRows');
+        const items = type === 'hardware' ? hardwareItems : serviceItems;
+        container.innerHTML = '';
+        items.forEach((item, idx) => {
+            const row = document.createElement('div');
+            
+            if (type === 'hardware') {
+                row.className = 'line-item-row';
+                row.innerHTML = `
+                    <div>
+                        <label class="input-label">SKU</label>
+                        <input type="text" class="input-field" data-type="hardware" data-idx="${idx}" data-field="sku" value="${(item.sku || '').replace(/"/g,'&quot;')}" placeholder="e.g., HV-CPU-01">
+                    </div>
+                    <div>
+                        <label class="input-label">Description</label>
+                        <input type="text" class="input-field" data-type="hardware" data-idx="${idx}" data-field="desc" value="${(item.desc || '').replace(/"/g,'&quot;')}" placeholder="Item description">
+                    </div>
+                    <div>
+                        <label class="input-label">HoverVerse Cost</label>
+                        <div class="relative">
+                            <span class="currency-symbol absolute left-3 top-1/2 -translate-y-1/2">$</span>
+                            <input type="number" class="input-field pl-7" data-type="hardware" data-idx="${idx}" data-field="cost" value="${item.cost}" min="0" step="0.01">
+                        </div>
+                    </div>
+                    <button type="button" class="remove-row-btn" title="Remove item" onclick="removeRow('hardware', ${idx})">&times;</button>
+                `;
+            } else {
+                const isFixed = item.type === 'fixed';
+                const isHourly = item.type === 'hourly';
+                const isMonthly = item.type === 'monthly';
+                
+                row.className = 'line-item-row flex flex-col gap-3 p-4 bg-gray-50 border border-gray-200 rounded-lg mb-3';
+                row.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs uppercase tracking-wide text-gray-500 font-bold">Billing Type:</span>
+                            <div class="inline-flex bg-gray-200 p-0.5 rounded-lg text-[11px] font-semibold">
+                                <button type="button" class="px-2.5 py-1 rounded-md transition-all ${isFixed ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-800'}" onclick="changeServiceType(${idx}, 'fixed')">One-time Fixed</button>
+                                <button type="button" class="px-2.5 py-1 rounded-md transition-all ${isHourly ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-800'}" onclick="changeServiceType(${idx}, 'hourly')">Hourly + Hours</button>
+                                <button type="button" class="px-2.5 py-1 rounded-md transition-all ${isMonthly ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-800'}" onclick="changeServiceType(${idx}, 'monthly')">Monthly</button>
+                            </div>
+                        </div>
+                        <button type="button" class="remove-row-btn" title="Remove item" onclick="removeRow('monthly', ${idx})">&times;</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                        <div class="sm:col-span-3">
+                            <label class="input-label">SKU</label>
+                            <input type="text" class="input-field" data-type="monthly" data-idx="${idx}" data-field="sku" value="${(item.sku || '').replace(/"/g,'&quot;')}" placeholder="e.g., HV-SVC-01">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="input-label">Description</label>
+                            <input type="text" class="input-field" data-type="monthly" data-idx="${idx}" data-field="desc" value="${(item.desc || '').replace(/"/g,'&quot;')}" placeholder="Service description">
+                        </div>
+                        
+                        ${isHourly ? `
+                            <div class="sm:col-span-3">
+                                <label class="input-label">Hourly Rate (Cost)</label>
+                                <div class="relative">
+                                    <span class="currency-symbol absolute left-3 top-1/2 -translate-y-1/2">$</span>
+                                    <input type="number" class="input-field pl-7" data-type="monthly" data-idx="${idx}" data-field="cost" value="${item.cost}" min="0" step="0.01">
+                                </div>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="input-label">Hours</label>
+                                <input type="number" class="input-field" data-type="monthly" data-idx="${idx}" data-field="hours" value="${item.hours || 0}" min="0">
+                            </div>
+                        ` : `
+                            <div class="sm:col-span-5">
+                                <label class="input-label">${isFixed ? 'Fixed Cost (One-time)' : 'Monthly Cost (Recurring)'}</label>
+                                <div class="relative">
+                                    <span class="currency-symbol absolute left-3 top-1/2 -translate-y-1/2">$</span>
+                                    <input type="number" class="input-field pl-7" data-type="monthly" data-idx="${idx}" data-field="cost" value="${item.cost}" min="0" step="0.01">
+                                </div>
+                            </div>
+                        `}
+                    </div>
+                `;
+            }
+            container.appendChild(row);
+        });
+
+        container.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', (e) => {
+                const { type, idx, field } = e.target.dataset;
+                const list = type === 'hardware' ? hardwareItems : serviceItems;
+                if (field === 'cost') {
+                    list[idx][field] = parseFloat(e.target.value) || 0;
+                } else if (field === 'hours') {
+                    list[idx][field] = parseInt(e.target.value, 10) || 0;
+                } else {
+                    list[idx][field] = e.target.value;
+                }
+                calculateQuote();
+            });
+        });
+    }
+
+    function addRow(type){
+        if (type === 'hardware') {
+            hardwareItems.push({ sku: '', desc: '', cost: 0 });
+            renderRows('hardware');
+        } else {
+            serviceItems.push({ type: 'monthly', sku: '', desc: '', cost: 0, hours: 0 });
+            renderRows('monthly');
+        }
+        calculateQuote();
+    }
+
+    function removeRow(type, idx){
+        const list = type === 'hardware' ? hardwareItems : serviceItems;
+        list.splice(idx, 1);
+        renderRows(type);
+        calculateQuote();
+    }
+
+    function changeServiceType(idx, newType) {
+        serviceItems[idx].type = newType;
+        if (newType === 'hourly' && !serviceItems[idx].hours) {
+            serviceItems[idx].hours = 10;
+        }
+        renderRows('monthly');
+        calculateQuote();
+    }
+
+    function selectTerm(term){
+        selectedTerm = term;
+        document.querySelectorAll('.plan-card').forEach(el => {
+            el.classList.toggle('selected', parseInt(el.dataset.term, 10) === term);
+        });
+        calculateQuote();
+    }
+
+    // --- Calculation ---
+    function calculateQuote(){
+        const marginPercent = parseFloat(document.getElementById('margin').value) || 0;
+        const applyMarginToMonthly = document.getElementById('applyMarginMonthly').checked;
+
+        const totalHardwareCost = hardwareItems.reduce((sum, i) => sum + (parseFloat(i.cost) || 0), 0);
+        const marginAmount = totalHardwareCost * (marginPercent / 100);
+        const totalHardwareWithMargin = totalHardwareCost + marginAmount;
+
+        let totalFixedServiceCost = 0;
+        let totalHourlyServiceCost = 0;
+        let totalMonthlyCost = 0;
+
+        serviceItems.forEach(item => {
+            const cost = parseFloat(item.cost) || 0;
+            if (item.type === 'fixed') {
+                totalFixedServiceCost += cost;
+            } else if (item.type === 'hourly') {
+                const hours = parseFloat(item.hours) || 0;
+                totalHourlyServiceCost += (cost * hours);
+            } else if (item.type === 'monthly') {
+                totalMonthlyCost += cost;
+            }
+        });
+
+        const totalOneTimeServicesCost = totalFixedServiceCost + totalHourlyServiceCost;
+        const servicesMarginAmount = totalOneTimeServicesCost * (marginPercent / 100);
+        const totalOneTimeServicesWithMargin = totalOneTimeServicesCost + servicesMarginAmount;
+
+        const totalMonthlyFees = applyMarginToMonthly ? totalMonthlyCost * (1 + marginPercent / 100) : totalMonthlyCost;
+
+        const totalOneTimeWithMargin = totalHardwareWithMargin + totalOneTimeServicesWithMargin;
+        const monthlyPrice12 = (totalOneTimeWithMargin / 12) + totalMonthlyFees;
+        const monthlyPrice24 = (totalOneTimeWithMargin / 24) + totalMonthlyFees;
+        const monthlyPrice36 = (totalOneTimeWithMargin / 36) + totalMonthlyFees;
+
+        document.getElementById('totalHardwareCost').textContent = formatCurrency(totalHardwareCost);
+        document.getElementById('marginAmount').textContent = formatCurrency(marginAmount);
+        document.getElementById('totalHardwareWithMargin').textContent = formatCurrency(totalHardwareWithMargin);
+        
+        document.getElementById('totalServicesCost').textContent = formatCurrency(totalOneTimeServicesCost);
+        document.getElementById('totalServicesWithMargin').textContent = formatCurrency(totalOneTimeServicesWithMargin);
+        
+        document.getElementById('totalMonthlyCost').textContent = formatCurrency(totalMonthlyCost);
+        document.getElementById('totalMonthlyFees').textContent = formatCurrency(totalMonthlyFees);
+        document.getElementById('monthlyMarginTag').textContent = applyMarginToMonthly ? '(margin applied)' : '(at cost)';
+
+        document.getElementById('price12').textContent = `${formatCurrency(monthlyPrice12)}/mo`;
+        document.getElementById('price24').textContent = `${formatCurrency(monthlyPrice24)}/mo`;
+        document.getElementById('price36').textContent = `${formatCurrency(monthlyPrice36)}/mo`;
+
+        lastQuote = {
+            marginPercent, applyMarginToMonthly,
+            totalHardwareCost, marginAmount, totalHardwareWithMargin,
+            totalOneTimeServicesCost, totalOneTimeServicesWithMargin,
+            totalMonthlyCost, totalMonthlyFees,
+            monthlyPrice12, monthlyPrice24, monthlyPrice36
+        };
+        return lastQuote;
+    }
+
+    // --- Screen switching ---
+    function showScreen(screen){
+        document.getElementById('calculatorScreen').style.display = screen === 'calculator' ? 'block' : 'none';
+        document.getElementById('orderScreen').style.display = screen === 'order' ? 'block' : 'none';
+        document.getElementById('archiveScreen').style.display = screen === 'archive' ? 'block' : 'none';
+        
+        document.querySelectorAll('.hv-tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.screen === screen);
+        });
+        if (screen === 'order') {
+            loadAgreements().then(() => {
+                populateOrderDocument();
+                updatePrintConfig();
+            });
+        } else if (screen === 'archive') {
+            renderArchiveTable();
+        }
+    }
+
+    // --- Order document population ---
+    function populateOrderDocument(){
+        const q = calculateQuote();
+        const marginMult = 1 + (q.marginPercent / 100);
+
+        // Hardware Subtotal
+        const hwBody = document.getElementById('docHardwareBody');
+        hwBody.innerHTML = '';
+        hardwareItems.forEach(item => {
+            const price = (parseFloat(item.cost) || 0) * marginMult;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td class="text-gray-500">${item.sku || '&mdash;'}</td><td>${item.desc || '&mdash;'}</td><td class="text-right font-medium">${formatCurrency(price)}</td>`;
+            hwBody.appendChild(tr);
+        });
+
+        // Services Subtotal
+        const svBody = document.getElementById('docServicesBody');
+        const svSection = document.getElementById('docServicesSection');
+        svBody.innerHTML = '';
+        
+        let hasOneTimeServices = false;
+        serviceItems.forEach(item => {
+            if (item.type === 'fixed' || item.type === 'hourly') {
+                hasOneTimeServices = true;
+                const cost = item.type === 'fixed' ? item.cost : (item.cost * (item.hours || 0));
+                const price = cost * marginMult;
+                
+                const tr = document.createElement('tr');
+                let descText = item.desc || '&mdash;';
+                if (item.type === 'hourly') {
+                    descText += ` (${item.hours || 0} hrs @ ${formatCurrency(item.cost * marginMult)}/hr)`;
+                }
+                
+                tr.innerHTML = `<td class="text-gray-500">${item.sku || '&mdash;'}</td><td>${descText}</td><td class="text-right font-medium">${formatCurrency(price)}</td>`;
+                svBody.appendChild(tr);
+            }
+        });
+        
+        if (hasOneTimeServices) {
+            svSection.classList.remove('hidden');
+            document.getElementById('docServicesSubtotal').textContent = formatCurrency(q.totalOneTimeServicesWithMargin);
+        } else {
+            svSection.classList.add('hidden');
+        }
+
+        // Monthly Services Subtotal
+        const moBody = document.getElementById('docMonthlyBody');
+        moBody.innerHTML = '';
+        serviceItems.forEach(item => {
+            if (item.type === 'monthly') {
+                const cost = parseFloat(item.cost) || 0;
+                const price = q.applyMarginToMonthly ? cost * marginMult : cost;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td class="text-gray-500">${item.sku || '&mdash;'}</td><td>${item.desc || '&mdash;'}</td><td class="text-right font-medium">${formatCurrency(price)}</td>`;
+                moBody.appendChild(tr);
+            }
+        });
+
+        document.getElementById('docHardwareSubtotal').textContent = formatCurrency(q.totalHardwareWithMargin);
+        document.getElementById('docMonthlySubtotal').textContent = formatCurrency(q.totalMonthlyFees);
+
+        const termPrice = selectedTerm === 12 ? q.monthlyPrice12 : selectedTerm === 24 ? q.monthlyPrice24 : q.monthlyPrice36;
+        document.getElementById('docTerm').textContent = `${selectedTerm} months`;
+        document.getElementById('docHardwarePerMonth').textContent = formatCurrency(q.totalHardwareWithMargin / selectedTerm);
+        
+        const sSummaryRow = document.getElementById('docServicesSummaryRow');
+        if (hasOneTimeServices) {
+            sSummaryRow.classList.remove('hidden');
+            document.getElementById('docServicesPerMonth').textContent = formatCurrency(q.totalOneTimeServicesWithMargin / selectedTerm);
+        } else {
+            sSummaryRow.classList.add('hidden');
+        }
+
+        document.getElementById('docMonthlyPerMonth').textContent = formatCurrency(q.totalMonthlyFees);
+        document.getElementById('docTotalMonthly').textContent = `${formatCurrency(termPrice)}/mo`;
+
+        document.getElementById('docCustName').textContent = document.getElementById('custName').value || '—';
+        document.getElementById('docCustContact').textContent = document.getElementById('custContact').value || '';
+        document.getElementById('docCustEmail').textContent = document.getElementById('custEmail').value || '';
+        document.getElementById('docQuoteNumber').textContent = document.getElementById('quoteNumber').value || '—';
+        document.getElementById('docDate').textContent = document.getElementById('quoteDate').value || '—';
+        document.getElementById('docValidUntil').textContent = document.getElementById('validUntil').value || '—';
+        document.getElementById('docPreparedBy').textContent = document.getElementById('preparedBy').value || '—';
+        document.getElementById('docNotes').textContent = document.getElementById('quoteNotes').value || '—';
+        document.getElementById('docQuoteMeta').textContent = (document.getElementById('quoteNumber').value ? `Quote ${document.getElementById('quoteNumber').value}` : '');
+
+        // Inject Dynamic Agreements
+        const paDiv = document.getElementById('printPurchaseAgreement');
+        const laDiv = document.getElementById('printLicenseAgreement');
+        
+        paDiv.innerHTML = prepareAgreementText(rawPurchaseAgreementHTML, 'purchase');
+        laDiv.innerHTML = prepareAgreementText(rawLicenseAgreementHTML, 'license');
+
+        // Sync from address phone number span value
+        const docPhone = document.getElementById('docFromPhone');
+        if (docPhone) {
+            docPhone.innerText = agreementParams.phone;
+        }
+
+        // Dynamically update link hrefs on load
+        const purchaseLink = document.getElementById('docPurchaseLink');
+        if (purchaseLink) purchaseLink.href = agreementParams.purchaseUpdatesUrl;
+        const licenseLink = document.getElementById('docLicenseLink');
+        if (licenseLink) licenseLink.href = agreementParams.licenseUpdatesUrl;
+
+        // Any change to the quote requires re-acceptance before printing.
+        const acceptCheckbox = document.getElementById('acceptTerms');
+        acceptCheckbox.checked = false;
+        onAcceptToggle();
+    }
+
+    function onAcceptToggle(){
+        const accepted = document.getElementById('acceptTerms').checked;
+        document.getElementById('printBtn').disabled = !accepted;
+        const record = document.getElementById('acceptanceRecord');
+        if (accepted){
+            const now = new Date();
+            document.getElementById('acceptanceTimestamp').textContent = now.toLocaleString();
+            record.classList.remove('hidden');
+        } else {
+            record.classList.add('hidden');
+        }
+    }
+
+    function generateOrderDocument(){
+        showScreen('order');
+    }
+
+    // --- Quote Archive DB Operations ---
+    function getArchive() {
+        return JSON.parse(localStorage.getItem('hv_quote_archive') || '[]');
+    }
+
+    function saveCurrentQuote() {
+        const quoteNum = document.getElementById('quoteNumber').value.trim() || 'HV-UNTITLED';
+        const custName = document.getElementById('custName').value.trim() || 'Untitled Customer';
+        const custContact = document.getElementById('custContact').value.trim();
+        const custEmail = document.getElementById('custEmail').value.trim();
+        const preparedBy = document.getElementById('preparedBy').value.trim();
+        const quoteDate = document.getElementById('quoteDate').value;
+        const validUntil = document.getElementById('validUntil').value;
+        const quoteNotes = document.getElementById('quoteNotes').value;
+        const margin = parseFloat(document.getElementById('margin').value) || 0;
+        const applyMarginMonthly = document.getElementById('applyMarginMonthly').checked;
+        
+        const q = calculateQuote();
+        
+        const quoteData = {
+            quoteNumber: quoteNum,
+            custName: custName,
+            custContact: custContact,
+            custEmail: custEmail,
+            preparedBy: preparedBy,
+            quoteDate: quoteDate,
+            validUntil: validUntil,
+            quoteNotes: quoteNotes,
+            margin: margin,
+            applyMarginMonthly: applyMarginMonthly,
+            selectedTerm: selectedTerm,
+            hardwareItems: JSON.parse(JSON.stringify(hardwareItems)),
+            serviceItems: JSON.parse(JSON.stringify(serviceItems)),
+            agreementParams: JSON.parse(JSON.stringify(agreementParams)),
+            // Calculated values for list display
+            totalHardware: q.totalHardwareWithMargin,
+            totalServices: q.totalOneTimeServicesWithMargin,
+            totalMonthly: q.totalMonthlyFees,
+            termPrice: selectedTerm === 12 ? q.monthlyPrice12 : selectedTerm === 24 ? q.monthlyPrice24 : q.monthlyPrice36,
+            timestamp: Date.now()
+        };
+
+        let archive = getArchive();
+        const existingIdx = archive.findIndex(item => item.quoteNumber === quoteNum);
+        
+        if (existingIdx !== -1) {
+            const confirmOverwrite = confirm(`A quote with Quote Number "${quoteNum}" already exists in the archive.\n\nClick OK to Overwrite it, or Cancel to save it as a new quote.`);
+            if (confirmOverwrite) {
+                archive[existingIdx] = quoteData;
+                alert("Quote successfully overwritten and saved!");
+            } else {
+                // Generate a new quote number to avoid duplicate keys
+                quoteData.quoteNumber = generateQuoteNumber();
+                document.getElementById('quoteNumber').value = quoteData.quoteNumber;
+                archive.push(quoteData);
+                alert(`Saved as new quote with Quote Number: ${quoteData.quoteNumber}`);
+            }
+        } else {
+            archive.push(quoteData);
+            alert("Quote successfully saved to archive!");
+        }
+        
+        localStorage.setItem('hv_quote_archive', JSON.stringify(archive));
+        calculateQuote();
+    }
+
+    function deleteQuote(quoteNum) {
+        if (confirm(`Are you sure you want to permanently delete Quote "${quoteNum}" from the archive?`)) {
+            let archive = getArchive();
+            archive = archive.filter(item => item.quoteNumber !== quoteNum);
+            localStorage.setItem('hv_quote_archive', JSON.stringify(archive));
+            renderArchiveTable();
+        }
+    }
+
+    function loadQuote(quoteNum) {
+        const archive = getArchive();
+        const quote = archive.find(item => item.quoteNumber === quoteNum);
+        if (!quote) {
+            alert("Error: Quote not found in archive!");
+            return;
+        }
+
+        // Restore form fields
+        document.getElementById('quoteNumber').value = quote.quoteNumber;
+        document.getElementById('custName').value = quote.custName || '';
+        document.getElementById('custContact').value = quote.custContact || '';
+        document.getElementById('custEmail').value = quote.custEmail || '';
+        document.getElementById('preparedBy').value = quote.preparedBy || '';
+        document.getElementById('quoteDate').value = quote.quoteDate || '';
+        document.getElementById('validUntil').value = quote.validUntil || '';
+        document.getElementById('quoteNotes').value = quote.quoteNotes || '';
+        document.getElementById('margin').value = quote.margin;
+        document.getElementById('applyMarginMonthly').checked = quote.applyMarginMonthly;
+
+        hardwareItems = JSON.parse(JSON.stringify(quote.hardwareItems || []));
+        serviceItems = JSON.parse(JSON.stringify(quote.serviceItems || []));
+        
+        if (quote.agreementParams) {
+            agreementParams = JSON.parse(JSON.stringify(quote.agreementParams));
+            // Sync fields in document settings card
+            for (const key in agreementParams) {
+                const el = document.getElementById(`param_${key}`);
+                if (el) el.value = agreementParams[key];
+            }
+        }
+        
+        selectedTerm = quote.selectedTerm || 12;
+        
+        // Re-render views
+        renderRows('hardware');
+        renderRows('monthly');
+        selectTerm(selectedTerm);
+        calculateQuote();
+        
+        // Switch to calculator screen
+        showScreen('calculator');
+        
+        // Highlight title
+        const heading = document.querySelector('#calculatorScreen h1');
+        if (heading) {
+            heading.classList.add('text-green-600');
+            setTimeout(() => heading.classList.remove('text-green-600'), 1500);
+        }
+    }
+
+    // --- Table Rendering & Filtering ---
+    function renderArchiveTable() {
+        const archive = getArchive();
+        const searchVal = document.getElementById('archiveSearch').value.toLowerCase();
+        const tbody = document.getElementById('archiveTableBody');
+        const emptyState = document.getElementById('archiveEmptyState');
+        
+        tbody.innerHTML = '';
+        
+        const filtered = archive.filter(item => {
+            const num = (item.quoteNumber || '').toLowerCase();
+            const cust = (item.custName || '').toLowerCase();
+            return num.includes(searchVal) || cust.includes(searchVal);
+        });
+
+        // Sort by timestamp descending
+        filtered.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+        if (filtered.length === 0) {
+            emptyState.classList.remove('hidden');
+            return;
+        }
+        
+        emptyState.classList.add('hidden');
+
+        filtered.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-gray-50 transition-colors border-b border-gray-100';
+            
+            const oneTimeTotal = (item.totalHardware || 0) + (item.totalServices || 0);
+            
+            tr.innerHTML = `
+                <td class="py-4 px-3 font-semibold text-gray-700 whitespace-nowrap">${item.quoteNumber}</td>
+                <td class="py-4 px-3 text-gray-500 whitespace-nowrap">${item.quoteDate || '&mdash;'}</td>
+                <td class="py-4 px-3 font-medium text-gray-900">${item.custName || '&mdash;'}</td>
+                <td class="py-4 px-3 text-gray-500">${item.preparedBy || '&mdash;'}</td>
+                <td class="py-4 px-3 text-center text-gray-700 whitespace-nowrap">${item.selectedTerm} mos</td>
+                <td class="py-4 px-3 text-right font-medium text-gray-900 whitespace-nowrap">${formatCurrency(oneTimeTotal)}</td>
+                <td class="py-4 px-3 text-right font-bold text-[var(--hv-green)] whitespace-nowrap">${formatCurrency(item.termPrice)}/mo</td>
+                <td class="py-4 px-3 text-center whitespace-nowrap">
+                    <div class="inline-flex gap-1">
+                        <button type="button" class="px-3 py-1 bg-blue-50 text-blue-600 rounded-md font-semibold text-xs hover:bg-blue-100 transition-colors" onclick="loadQuote('${item.quoteNumber}')">Load</button>
+                        <button type="button" class="px-3 py-1 bg-red-50 text-red-600 rounded-md font-semibold text-xs hover:bg-red-100 transition-colors" onclick="deleteQuote('${item.quoteNumber}')">Delete</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // --- CSV Spreadsheet Exporter ---
+    function exportArchiveToCSV() {
+        const archive = getArchive();
+        if (archive.length === 0) {
+            alert("No quotes in the archive database to export!");
+            return;
+        }
+
+        const rows = [
+            [
+                "Quote Number", "Quote Date", "Valid Until", "Customer Name", 
+                "Contact Name", "Contact Email", "Prepared By", "Margin %", 
+                "Amortization Term (Months)", "Hardware Customer Total", "Services Customer Total", 
+                "Amortized Monthly Total"
+            ]
+        ];
+
+        archive.forEach(item => {
+            const oneTimeHardware = item.totalHardware || 0;
+            const oneTimeServices = item.totalServices || 0;
+            const termPrice = item.termPrice || 0;
+            
+            rows.push([
+                item.quoteNumber,
+                item.quoteDate || "",
+                item.validUntil || "",
+                item.custName || "",
+                item.custContact || "",
+                item.custEmail || "",
+                item.preparedBy || "",
+                item.margin || 0,
+                item.selectedTerm || 12,
+                oneTimeHardware.toFixed(2),
+                oneTimeServices.toFixed(2),
+                termPrice.toFixed(2)
+            ]);
+        });
+
+        const csvContent = "data:text/csv;charset=utf-8," 
+            + rows.map(r => r.map(cell => {
+                const val = String(cell).replace(/"/g, '""');
+                return val.includes(',') || val.includes('\n') || val.includes('"') ? `"${val}"` : val;
+            }).join(",")).join("\n");
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `hoververse_quote_archive_${new Date().toISOString().split('T')[0]}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // --- Backup Database Export/Import ---
+    function triggerBackupExport() {
+        const archive = getArchive();
+        if (archive.length === 0) {
+            alert("Archive database is currently empty!");
+            return;
+        }
+        
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(archive, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `hoververse_database_backup_${new Date().toISOString().split('T')[0]}.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.removeChild(downloadAnchor);
+    }
+
+    function importBackupDatabase(event) {
+        const input = event.target;
+        if (!input.files || input.files.length === 0) return;
+        
+        const file = input.files[0];
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (!Array.isArray(parsed)) {
+                    throw new Error("Backup file must contain an array of quote objects.");
+                }
+                
+                const isValid = parsed.every(item => item.quoteNumber && item.custName);
+                if (!isValid) {
+                    throw new Error("Quotes structure is invalid. Quote Number and Customer Name are required.");
+                }
+                
+                const currentArchive = getArchive();
+                const confirmMode = confirm(`Found ${parsed.length} quotes in backup file.\n\nClick OK to Merge with your existing database (${currentArchive.length} quotes), or Cancel to Overwrite your database completely.`);
+                
+                let newArchive;
+                if (confirmMode) {
+                    const mergedMap = new Map();
+                    currentArchive.forEach(q => mergedMap.set(q.quoteNumber, q));
+                    parsed.forEach(q => mergedMap.set(q.quoteNumber, q));
+                    newArchive = Array.from(mergedMap.values());
+                } else {
+                    newArchive = parsed;
+                }
+                
+                localStorage.setItem('hv_quote_archive', JSON.stringify(newArchive));
+                alert("Database backup successfully imported!");
+                
+                input.value = '';
+                
+                if (document.getElementById('archiveScreen').style.display === 'block') {
+                    renderArchiveTable();
+                }
+            } catch(err) {
+                alert(`Error importing database backup:\n${err.message}`);
+            }
+        };
+        
+        reader.readAsText(file);
+    }
+
+    // --- Init ---
+    document.addEventListener('DOMContentLoaded', () => {
+        renderRows('hardware');
+        renderRows('monthly');
+        setupSettingsListeners();
+        
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('quoteDate').value = today;
+        
+        const validDate = new Date();
+        validDate.setDate(validDate.getDate() + 30);
+        document.getElementById('validUntil').value = validDate.toISOString().split('T')[0];
+        
+        document.getElementById('quoteNumber').value = generateQuoteNumber();
+        calculateQuote();
+    });
+</script>
+
+</body>
+</html>
