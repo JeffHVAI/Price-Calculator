@@ -445,6 +445,25 @@
                 <div class="hv-card p-5 md:p-6">
                     <h2 class="text-lg font-bold text-gray-800 border-b pb-3 mb-4">Quote &amp; Customer Details</h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="input-group sm:col-span-2">
+                            <span class="input-label font-bold text-gray-700 mb-2">HoverVerse Contracting Entity</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <label class="flex items-center gap-2 p-3 bg-gray-50 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors select-none">
+                                    <input type="radio" name="originEntity" value="us" checked onchange="onEntityChange()">
+                                    <div class="text-xs">
+                                        <div class="font-bold text-gray-800">Hover Touch Technologies Inc.</div>
+                                        <div class="text-gray-500 text-[10px]">Texas, USA (Tax Nexus: Texas)</div>
+                                    </div>
+                                </label>
+                                <label class="flex items-center gap-2 p-3 bg-gray-50 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors select-none">
+                                    <input type="radio" name="originEntity" value="ca" onchange="onEntityChange()">
+                                    <div class="text-xs">
+                                        <div class="font-bold text-gray-800">Hoververse AI Canada Inc.</div>
+                                        <div class="text-gray-500 text-[10px]">Ontario, Canada (Tax Nexus: Canada)</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
                         <div class="input-group">
                             <label class="input-label" for="custName">Customer / Company</label>
                             <input type="text" id="custName" class="input-field" placeholder="Acme Museum Group">
@@ -453,9 +472,22 @@
                             <label class="input-label" for="custContact">Contact Name</label>
                             <input type="text" id="custContact" class="input-field" placeholder="Jordan Smith">
                         </div>
-                        <div class="input-group">
+                        <div class="input-group sm:col-span-2">
                             <label class="input-label" for="custEmail">Contact Email</label>
                             <input type="email" id="custEmail" class="input-field" placeholder="jordan@acme.com">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="custCountry">Country</label>
+                            <select id="custCountry" class="input-field" onchange="onCountryChange()">
+                                <option value="US" selected>United States</option>
+                                <option value="CA">Canada</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="custState">State / Province</label>
+                            <select id="custState" class="input-field" onchange="calculateQuote()">
+                                <!-- Dynamically populated in JavaScript -->
+                            </select>
                         </div>
                         <div class="input-group">
                             <label class="input-label" for="quoteNumber">Quote #</label>
@@ -467,16 +499,16 @@
                             </div>
                         </div>
                         <div class="input-group">
+                            <label class="input-label" for="preparedBy">Prepared By</label>
+                            <input type="text" id="preparedBy" class="input-field" placeholder="Your name">
+                        </div>
+                        <div class="input-group">
                             <label class="input-label" for="quoteDate">Quote Date</label>
                             <input type="date" id="quoteDate" class="input-field">
                         </div>
                         <div class="input-group">
                             <label class="input-label" for="validUntil">Valid Until</label>
                             <input type="date" id="validUntil" class="input-field">
-                        </div>
-                        <div class="input-group">
-                            <label class="input-label" for="preparedBy">Prepared By</label>
-                            <input type="text" id="preparedBy" class="input-field" placeholder="Your name">
                         </div>
                     </div>
                     <div class="input-group mt-4">
@@ -551,6 +583,22 @@
                                 <span id="price36" class="text-lg font-bold hv-gradient-text">$0.00/mo</span>
                             </label>
                         </div>
+                        
+                        <!-- Monthly Tax Breakdown -->
+                        <div class="mt-4 pt-4 border-t border-[var(--hv-line)] space-y-2 text-xs">
+                            <div class="flex justify-between text-[var(--hv-off)]/70">
+                                <span>Subtotal (before tax)</span>
+                                <span id="calcSubtotal" class="font-semibold text-white">$0.00/mo</span>
+                            </div>
+                            <div class="flex justify-between text-[var(--hv-off)]/70">
+                                <span id="calcTaxLabel">Tax (0.00%)</span>
+                                <span id="calcTaxAmount" class="font-semibold text-white">$0.00/mo</span>
+                            </div>
+                            <div class="flex justify-between text-sm pt-1.5 border-t border-[var(--hv-line)]">
+                                <span class="font-bold text-white">Total Monthly (incl. tax)</span>
+                                <span id="calcTotalWithTax" class="font-extrabold text-[var(--hv-mint)] text-sm">$0.00/mo</span>
+                            </div>
+                        </div>
                     </div>
 
                     <p class="text-[11px] text-[var(--hv-off)]/50 mt-4 text-center">Estimate only, subject to change. Prices in CAD.</p>
@@ -604,8 +652,8 @@
                 <div class="flex flex-wrap justify-between gap-6 mb-8">
                     <div>
                         <p class="text-xs uppercase tracking-wide text-gray-400 mb-1">From</p>
-                        <p class="font-bold text-gray-800">Hover Touch Technologies Inc.</p>
-                        <p class="text-xs text-gray-400 -mt-0.5 mb-0.5">d/b/a Hoververse AI</p>
+                        <p class="font-bold text-gray-800" id="docFromName">Hover Touch Technologies Inc.</p>
+                        <p class="text-xs text-gray-400 -mt-0.5 mb-0.5" id="docFromDba">d/b/a Hoververse AI</p>
                         <p class="text-sm text-gray-500" id="docFromAddress">4516 N Bentwood Dr, San Angelo, TX 76904-8206, USA</p>
                         <p class="text-sm text-gray-500">Phone: <span contenteditable="true" data-param="phone" id="docFromPhone" class="doc-inline-input" oninput="syncParam('phone', this.innerText)">[Add phone number]</span></p>
                         <p class="text-sm text-gray-500" id="docFromEmail">info@hoververse.ai</p>
@@ -616,6 +664,7 @@
                         <p class="font-bold text-gray-800" id="docCustName">&mdash;</p>
                         <p class="text-sm text-gray-500" id="docCustContact"></p>
                         <p class="text-sm text-gray-500" id="docCustEmail"></p>
+                        <p class="text-sm text-gray-500" id="docCustLocation"></p>
                     </div>
                     <div class="text-sm text-gray-500 space-y-1">
                         <p><span class="text-gray-400">Quote #:</span> <span id="docQuoteNumber" class="font-semibold text-gray-700">&mdash;</span></p>
@@ -678,6 +727,14 @@
                         <div class="flex justify-between py-2 border-b border-gray-100 text-sm">
                             <span class="text-gray-500">Monthly Services</span>
                             <span id="docMonthlyPerMonth" class="font-semibold text-gray-800">$0.00</span>
+                        </div>
+                        <div class="flex justify-between py-2 border-b border-gray-100 text-sm">
+                            <span class="text-gray-500 font-semibold">Subtotal (before tax)</span>
+                            <span id="docMonthlySubtotalPrice" class="font-semibold text-gray-800">$0.00</span>
+                        </div>
+                        <div class="flex justify-between py-2 border-b border-gray-100 text-sm">
+                            <span class="text-gray-500" id="docTaxLabel">Tax (0.00%)</span>
+                            <span id="docTaxAmount" class="font-semibold text-gray-800">$0.00</span>
                         </div>
                         <div class="flex justify-between py-3 mt-1 items-center">
                             <span class="font-bold text-gray-800">Total Monthly Payment</span>
@@ -1149,6 +1206,112 @@
         calculateQuote();
     }
 
+    // --- Tax & Location Data Constants ---
+    const US_STATES = [
+        { code: 'AL', name: 'Alabama' }, { code: 'AK', name: 'Alaska' }, { code: 'AZ', name: 'Arizona' },
+        { code: 'AR', name: 'Arkansas' }, { code: 'CA', name: 'California' }, { code: 'CO', name: 'Colorado' },
+        { code: 'CT', name: 'Connecticut' }, { code: 'DE', name: 'Delaware' }, { code: 'FL', name: 'Florida' },
+        { code: 'GA', name: 'Georgia' }, { code: 'HI', name: 'Hawaii' }, { code: 'ID', name: 'Idaho' },
+        { code: 'IL', name: 'Illinois' }, { code: 'IN', name: 'Indiana' }, { code: 'IA', name: 'Iowa' },
+        { code: 'KS', name: 'Kansas' }, { code: 'KY', name: 'Kentucky' }, { code: 'LA', name: 'Louisiana' },
+        { code: 'ME', name: 'Maine' }, { code: 'MD', name: 'Maryland' }, { code: 'MA', name: 'Massachusetts' },
+        { code: 'MI', name: 'Michigan' }, { code: 'MN', name: 'Minnesota' }, { code: 'MS', name: 'Mississippi' },
+        { code: 'MO', name: 'Missouri' }, { code: 'MT', name: 'Montana' }, { code: 'NE', name: 'Nebraska' },
+        { code: 'NV', name: 'Nevada' }, { code: 'NH', name: 'New Hampshire' }, { code: 'NJ', name: 'New Jersey' },
+        { code: 'NM', name: 'New Mexico' }, { code: 'NY', name: 'New York' }, { code: 'NC', name: 'North Carolina' },
+        { code: 'ND', name: 'North Dakota' }, { code: 'OH', name: 'Ohio' }, { code: 'OK', name: 'Oklahoma' },
+        { code: 'OR', name: 'Oregon' }, { code: 'PA', name: 'Pennsylvania' }, { code: 'RI', name: 'Rhode Island' },
+        { code: 'SC', name: 'South Carolina' }, { code: 'SD', name: 'South Dakota' }, { code: 'TN', name: 'Tennessee' },
+        { code: 'TX', name: 'Texas' }, { code: 'UT', name: 'Utah' }, { code: 'VT', name: 'Vermont' },
+        { code: 'VA', name: 'Virginia' }, { code: 'WA', name: 'Washington' }, { code: 'WV', name: 'West Virginia' },
+        { code: 'WI', name: 'Wisconsin' }, { code: 'WY', name: 'Wyoming' }
+    ];
+
+    const CA_PROVINCES = [
+        { code: 'AB', name: 'Alberta' }, { code: 'BC', name: 'British Columbia' }, { code: 'MB', name: 'Manitoba' },
+        { code: 'NB', name: 'New Brunswick' }, { code: 'NL', name: 'Newfoundland and Labrador' },
+        { code: 'NS', name: 'Nova Scotia' }, { code: 'ON', name: 'Ontario' }, { code: 'PE', name: 'Prince Edward Island' },
+        { code: 'QC', name: 'Quebec' }, { code: 'SK', name: 'Saskatchewan' }, { code: 'NT', name: 'Northwest Territories' },
+        { code: 'NU', name: 'Nunavut' }, { code: 'YT', name: 'Yukon' }
+    ];
+
+    const ENTITY_DETAILS = {
+        us: {
+            name: "Hover Touch Technologies Inc.",
+            dba: "d/b/a Hoververse AI",
+            address: "4516 N Bentwood Dr, San Angelo, TX 76904-8206, USA",
+            email: "info@hoververse.ai"
+        },
+        ca: {
+            name: "Hoververse AI Canada Inc.",
+            dba: "d/b/a Hoververse AI",
+            address: "100 University Ave, Toronto, ON M5J 2Y1, Canada",
+            email: "info@hoververse.ai"
+        }
+    };
+
+    function getTaxRate(entity, country, state) {
+        if (entity === 'us') {
+            // Texas US entity - Sales tax applies to Texas customers only.
+            if (country === 'US' && state === 'TX') {
+                return { rate: 8.25, name: 'TX Sales Tax' };
+            }
+            return { rate: 0.0, name: 'Tax' };
+        } else if (entity === 'ca') {
+            // Ontario Canadian entity - Place of supply rules apply.
+            if (country === 'CA') {
+                switch (state) {
+                    case 'ON': return { rate: 13.0, name: 'HST' };
+                    case 'BC': return { rate: 12.0, name: 'GST+PST' };
+                    case 'SK': return { rate: 11.0, name: 'GST+PST' };
+                    case 'MB': return { rate: 12.0, name: 'GST+PST' };
+                    case 'QC': return { rate: 14.975, name: 'GST+QST' };
+                    case 'NB':
+                    case 'NS':
+                    case 'PE':
+                    case 'NL': return { rate: 15.0, name: 'HST' };
+                    case 'AB':
+                    case 'NT':
+                    case 'NU':
+                    case 'YT': return { rate: 5.0, name: 'GST' };
+                    default: return { rate: 5.0, name: 'GST' };
+                }
+            }
+            return { rate: 0.0, name: 'Tax' }; // exports to US
+        }
+        return { rate: 0.0, name: 'Tax' };
+    }
+
+    function populateStateDropdown(countryCode, defaultState = null) {
+        const select = document.getElementById('custState');
+        if (!select) return;
+        select.innerHTML = '';
+        
+        const list = countryCode === 'US' ? US_STATES : CA_PROVINCES;
+        list.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.code;
+            opt.textContent = `${item.name} (${item.code})`;
+            select.appendChild(opt);
+        });
+
+        if (defaultState) {
+            select.value = defaultState;
+        } else {
+            select.value = countryCode === 'US' ? 'TX' : 'ON';
+        }
+    }
+
+    function onCountryChange() {
+        const country = document.getElementById('custCountry').value;
+        populateStateDropdown(country);
+        calculateQuote();
+    }
+
+    function onEntityChange() {
+        calculateQuote();
+    }
+
     // --- Calculation ---
     function calculateQuote(){
         const marginPercent = parseFloat(document.getElementById('margin').value) || 0;
@@ -1185,6 +1348,20 @@
         const monthlyPrice24 = (totalOneTimeWithMargin / 24) + totalMonthlyFees;
         const monthlyPrice36 = (totalOneTimeWithMargin / 36) + totalMonthlyFees;
 
+        // Retrieve dynamic tax inputs
+        const entityVal = document.querySelector('input[name="originEntity"]:checked')?.value || 'us';
+        const countryVal = document.getElementById('custCountry').value;
+        const stateVal = document.getElementById('custState').value;
+        
+        const taxInfo = getTaxRate(entityVal, countryVal, stateVal);
+        const taxRate = taxInfo.rate;
+        const taxName = taxInfo.name;
+
+        // Apply tax to monthly totals
+        const monthlyPrice12WithTax = monthlyPrice12 * (1 + taxRate / 100);
+        const monthlyPrice24WithTax = monthlyPrice24 * (1 + taxRate / 100);
+        const monthlyPrice36WithTax = monthlyPrice36 * (1 + taxRate / 100);
+
         document.getElementById('totalHardwareCost').textContent = formatCurrency(totalHardwareCost);
         document.getElementById('marginAmount').textContent = formatCurrency(marginAmount);
         document.getElementById('totalHardwareWithMargin').textContent = formatCurrency(totalHardwareWithMargin);
@@ -1196,16 +1373,29 @@
         document.getElementById('totalMonthlyFees').textContent = formatCurrency(totalMonthlyFees);
         document.getElementById('monthlyMarginTag').textContent = applyMarginToMonthly ? '(margin applied)' : '(at cost)';
 
-        document.getElementById('price12').textContent = `${formatCurrency(monthlyPrice12)}/mo`;
-        document.getElementById('price24').textContent = `${formatCurrency(monthlyPrice24)}/mo`;
-        document.getElementById('price36').textContent = `${formatCurrency(monthlyPrice36)}/mo`;
+        document.getElementById('price12').textContent = `${formatCurrency(monthlyPrice12WithTax)}/mo`;
+        document.getElementById('price24').textContent = `${formatCurrency(monthlyPrice24WithTax)}/mo`;
+        document.getElementById('price36').textContent = `${formatCurrency(monthlyPrice36WithTax)}/mo`;
+
+        // Render current selected plan tax breakdown
+        const currentBeforeTax = selectedTerm === 12 ? monthlyPrice12 : selectedTerm === 24 ? monthlyPrice24 : monthlyPrice36;
+        const currentTaxAmount = currentBeforeTax * (taxRate / 100);
+        const currentWithTax = currentBeforeTax + currentTaxAmount;
+
+        document.getElementById('calcSubtotal').textContent = `${formatCurrency(currentBeforeTax)}/mo`;
+        document.getElementById('calcTaxLabel').textContent = `${taxName} (${taxRate.toFixed(2)}%)`;
+        document.getElementById('calcTaxAmount').textContent = `${formatCurrency(currentTaxAmount)}/mo`;
+        document.getElementById('calcTotalWithTax').textContent = `${formatCurrency(currentWithTax)}/mo`;
 
         lastQuote = {
             marginPercent, applyMarginToMonthly,
             totalHardwareCost, marginAmount, totalHardwareWithMargin,
             totalOneTimeServicesCost, totalOneTimeServicesWithMargin,
             totalMonthlyCost, totalMonthlyFees,
-            monthlyPrice12, monthlyPrice24, monthlyPrice36
+            monthlyPrice12, monthlyPrice24, monthlyPrice36,
+            entity: entityVal, country: countryVal, state: stateVal,
+            taxRate, taxName, taxAmount: currentTaxAmount,
+            totalWithTax: currentWithTax, beforeTax: currentBeforeTax
         };
         return lastQuote;
     }
@@ -1303,11 +1493,40 @@
         }
 
         document.getElementById('docMonthlyPerMonth').textContent = formatCurrency(q.totalMonthlyFees);
-        document.getElementById('docTotalMonthly').textContent = `${formatCurrency(termPrice)}/mo`;
+
+        // Bind tax calculation breakdown
+        const beforeTaxPrice = termPrice;
+        const taxRateVal = q.taxRate || 0;
+        const taxNameVal = q.taxName || 'Tax';
+        const taxAmountVal = beforeTaxPrice * (taxRateVal / 100);
+        const totalWithTaxVal = beforeTaxPrice + taxAmountVal;
+
+        document.getElementById('docMonthlySubtotalPrice').textContent = formatCurrency(beforeTaxPrice);
+        document.getElementById('docTaxLabel').textContent = `${taxNameVal} (${taxRateVal.toFixed(2)}%)`;
+        document.getElementById('docTaxAmount').textContent = formatCurrency(taxAmountVal);
+        document.getElementById('docTotalMonthly').textContent = `${formatCurrency(totalWithTaxVal)}`;
+
+        // Bind company/origin entity details
+        const entityVal = document.querySelector('input[name="originEntity"]:checked')?.value || 'us';
+        const entityInfo = ENTITY_DETAILS[entityVal];
+        document.getElementById('docFromName').textContent = entityInfo.name;
+        document.getElementById('docFromDba').textContent = entityInfo.dba;
+        document.getElementById('docFromAddress').textContent = entityInfo.address;
+        document.getElementById('docFromEmail').textContent = entityInfo.email;
+
+        // Bind customer location details
+        const countryVal = document.getElementById('custCountry').value;
+        const stateVal = document.getElementById('custState').value;
+        const countryName = countryVal === 'US' ? 'USA' : 'Canada';
+        const list = countryVal === 'US' ? US_STATES : CA_PROVINCES;
+        const stateObj = list.find(s => s.code === stateVal);
+        const stateName = stateObj ? stateObj.name : stateVal;
 
         document.getElementById('docCustName').textContent = document.getElementById('custName').value || '—';
         document.getElementById('docCustContact').textContent = document.getElementById('custContact').value || '';
         document.getElementById('docCustEmail').textContent = document.getElementById('custEmail').value || '';
+        document.getElementById('docCustLocation').textContent = `${stateName}, ${countryName}`;
+        
         document.getElementById('docQuoteNumber').textContent = document.getElementById('quoteNumber').value || '—';
         document.getElementById('docDate').textContent = document.getElementById('quoteDate').value || '—';
         document.getElementById('docValidUntil').textContent = document.getElementById('validUntil').value || '—';
@@ -1374,6 +1593,10 @@
         const margin = parseFloat(document.getElementById('margin').value) || 0;
         const applyMarginMonthly = document.getElementById('applyMarginMonthly').checked;
         
+        const entityVal = document.querySelector('input[name="originEntity"]:checked')?.value || 'us';
+        const countryVal = document.getElementById('custCountry').value;
+        const stateVal = document.getElementById('custState').value;
+
         const q = calculateQuote();
         
         const quoteData = {
@@ -1388,6 +1611,9 @@
             margin: margin,
             applyMarginMonthly: applyMarginMonthly,
             selectedTerm: selectedTerm,
+            entity: entityVal,
+            country: countryVal,
+            state: stateVal,
             hardwareItems: JSON.parse(JSON.stringify(hardwareItems)),
             serviceItems: JSON.parse(JSON.stringify(serviceItems)),
             agreementParams: JSON.parse(JSON.stringify(agreementParams)),
@@ -1396,6 +1622,8 @@
             totalServices: q.totalOneTimeServicesWithMargin,
             totalMonthly: q.totalMonthlyFees,
             termPrice: selectedTerm === 12 ? q.monthlyPrice12 : selectedTerm === 24 ? q.monthlyPrice24 : q.monthlyPrice36,
+            taxRate: q.taxRate,
+            taxName: q.taxName,
             timestamp: Date.now()
         };
 
@@ -1451,6 +1679,17 @@
         document.getElementById('quoteNotes').value = quote.quoteNotes || '';
         document.getElementById('margin').value = quote.margin;
         document.getElementById('applyMarginMonthly').checked = quote.applyMarginMonthly;
+
+        // Restore contracting entity
+        const entity = quote.entity || 'us';
+        const radio = document.querySelector(`input[name="originEntity"][value="${entity}"]`);
+        if (radio) radio.checked = true;
+
+        // Restore country & state/province dropdowns
+        const country = quote.country || 'US';
+        const state = quote.state || (country === 'US' ? 'TX' : 'ON');
+        document.getElementById('custCountry').value = country;
+        populateStateDropdown(country, state);
 
         hardwareItems = JSON.parse(JSON.stringify(quote.hardwareItems || []));
         serviceItems = JSON.parse(JSON.stringify(quote.serviceItems || []));
@@ -1544,9 +1783,10 @@
         const rows = [
             [
                 "Quote Number", "Quote Date", "Valid Until", "Customer Name", 
-                "Contact Name", "Contact Email", "Prepared By", "Margin %", 
-                "Amortization Term (Months)", "Hardware Customer Total", "Services Customer Total", 
-                "Amortized Monthly Total"
+                "Contact Name", "Contact Email", "Customer Country", "Customer State/Province",
+                "Contracting Entity", "Prepared By", "Margin %", "Amortization Term (Months)", 
+                "Hardware Customer Total", "Services Customer Total", 
+                "Amortized Monthly Subtotal (before tax)", "Tax Name", "Tax Rate (%)", "Tax Amount", "Total Monthly Price (incl. tax)"
             ]
         ];
 
@@ -1555,6 +1795,12 @@
             const oneTimeServices = item.totalServices || 0;
             const termPrice = item.termPrice || 0;
             
+            const entityName = item.entity === 'ca' ? "Hoververse AI Canada Inc." : "Hover Touch Technologies Inc.";
+            const taxRate = item.taxRate || 0;
+            const taxName = item.taxName || "Tax";
+            const taxAmount = termPrice * (taxRate / 100);
+            const totalWithTax = termPrice + taxAmount;
+
             rows.push([
                 item.quoteNumber,
                 item.quoteDate || "",
@@ -1562,12 +1808,19 @@
                 item.custName || "",
                 item.custContact || "",
                 item.custEmail || "",
+                item.country || "US",
+                item.state || "TX",
+                entityName,
                 item.preparedBy || "",
                 item.margin || 0,
                 item.selectedTerm || 12,
                 oneTimeHardware.toFixed(2),
                 oneTimeServices.toFixed(2),
-                termPrice.toFixed(2)
+                termPrice.toFixed(2),
+                taxName,
+                taxRate.toFixed(2),
+                taxAmount.toFixed(2),
+                totalWithTax.toFixed(2)
             ]);
         });
 
@@ -1653,6 +1906,7 @@
 
     // --- Init ---
     document.addEventListener('DOMContentLoaded', () => {
+        populateStateDropdown('US', 'TX');
         renderRows('hardware');
         renderRows('monthly');
         setupSettingsListeners();
