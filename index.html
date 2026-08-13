@@ -184,7 +184,7 @@
         background:var(--hv-off);
         color:var(--hv-black);
     }
-    #orderScreen{ display:none; }
+    #orderScreen, #archiveScreen{ display:none; }
     .hidden{ display:none !important; }
     .screen{ animation:fadeIn 0.25s ease; }
     @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
@@ -811,7 +811,7 @@
     </div>
 
     <!-- ========================= ARCHIVE SCREEN ========================= -->
-    <div id="archiveScreen" class="screen hidden">
+    <div id="archiveScreen" class="screen">
         <div class="mb-8 text-center">
             <p class="hv-heading text-xs text-[var(--hv-green)] mb-2 tracking-widest">Internal Archive</p>
             <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 mb-2">Quote Archive Database</h1>
