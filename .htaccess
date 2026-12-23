@@ -9,9 +9,12 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # Default document
 DirectoryIndex index.html
 
-# Discourage search engines from indexing this internal tool
+# Security & indexing headers
 <IfModule mod_headers.c>
     Header set X-Robots-Tag "noindex, nofollow"
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
 
 # Basic caching for static assets

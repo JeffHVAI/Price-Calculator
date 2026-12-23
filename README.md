@@ -27,6 +27,18 @@ There is no build step — it's plain HTML/CSS/JS. Tailwind CSS and Google Fonts
 4. The order document links to the **Purchase Agreement** and **License Agreement**. The customer (or whoever is preparing the order) must check the acceptance box before the **Print / Save as PDF** button is enabled — this records an on-screen acceptance timestamp on the printed document. Re-generating the order (e.g. after editing numbers) resets that acceptance, so it can't be carried over silently to a changed quote.
 5. **Print / Save as PDF** opens the browser print dialog; choosing "Save as PDF" produces a clean, letterhead-only printout (navigation and buttons are hidden automatically).
 
+### Connecting to the Financial Model (OneDrive Sync)
+
+The calculator can directly update the **HoverOS Financial Model** (`Project Calculator` input sheet and `Committed Quote Log`) whenever a quote is produced and committed to the archive:
+
+1. **Connect Workbook**: Click the **"Connect Excel (.xlsx)"** button in the top status bar. Select your workbook (`HoverOS_Financial_Model_SANDBOX.xlsx` or the production model from your synced `OneDrive - Hoververse` folder).
+2. **Auto-Sync on Archive**: When you click **Save Quote to Archive** (or **Commit & Sync to Excel Now**), the calculator updates:
+   - Staging cells in `Project Calculator` (`Project ID`, `Client`, `Date`, `Status = "Quoted"`, Hardware BOM, and Margin) so downstream pro forma forecasts (Assumptions, Revenue Forecast, Dashboard) immediately recalculate.
+   - Appends or updates the quote row in the **Committed Quote Log** (row 70+).
+3. **OneDrive Sync**: Because the file is written directly in your local OneDrive synced folder, the OneDrive sync client immediately detects the change and pushes it to SharePoint / cloud co-authors within seconds.
+4. **Excel Desktop Lock Protection**: If someone has the workbook open in Excel Desktop with an exclusive write lock, the calculator displays a clear warning prompt allowing you to retry or download an updated `.xlsx` copy. (Note: Viewing in Excel Online never locks the file).
+5. **Switching between Sandbox and Production**: Click **"Switch File"** in the top bar anytime to toggle between the Sandbox and Production workbooks.
+
 ### Updating the agreements
 
 `license-agreement.html` and `purchase-agreement.html` were generated from the Word documents you provided (dated 2026-07-13). If either agreement is revised, regenerate the HTML page from the updated Word doc (or edit the HTML directly) — the calculator itself doesn't need to change since it just links to these pages.
